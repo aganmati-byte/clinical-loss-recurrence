@@ -16,7 +16,7 @@ def est_from(miss, S, ii, jj, ninst, nspl):
     R[ii, jj] = miss - e; N[ii, jj] = 1; M[ii, jj] = miss; return R, N, M
 def truth(ctx, arm, tau, rng, mult):
     ii0, n0 = ctx['ii'], ctx['ninst']
-    pick = rng.integers(0, n0, n0 * mult)
+    pick = rng.integers(0, n0, n0 * mult)                     # resampled instances with their cells
     order = np.argsort(ii0, kind='stable'); starts = np.searchsorted(ii0[order], np.arange(n0)); cnt = np.bincount(ii0, minlength=n0)
     rows = np.concatenate([order[starts[p]:starts[p] + cnt[p]] for p in pick])
     newi = np.repeat(np.arange(len(pick)), cnt[pick])

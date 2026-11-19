@@ -1,0 +1,11 @@
+{
+  "created_utc": "2026-11-18T22:05:56.293587+00:00",
+  "source": "L3_ROUTES_20261118_V3_FULL",
+  "source_signature": "acc8ebce547472d2",
+  "audit_used": true,
+  "n_boot": 1000,
+  "n_perm": 20,
+  "seed": 20261118,
+  "primary_margin": "U_independent_margin",
+  "status_icc": "exploratory, post hoc"
+}

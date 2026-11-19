@@ -1,0 +1,125 @@
+{
+  "run_name": "L3_ROUTES_20261118_V3_FULL",
+  "mode": "FULL",
+  "datasets": [
+    "diabetes_130",
+    "support2",
+    "physionet_2012",
+    "gusto"
+  ],
+  "n_splits": 30,
+  "budget": 0.1,
+  "m_ref": 128,
+  "thin_ks": [
+    48,
+    40,
+    32,
+    24,
+    20,
+    16,
+    12,
+    10,
+    8,
+    6,
+    5,
+    4,
+    3,
+    2
+  ],
+  "n_feat": 4,
+  "depth_grid": [
+    null,
+    16,
+    12,
+    8,
+    6,
+    4
+  ],
+  "tune_trees": 32,
+  "logistic_c_grid": [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "blocks": [
+    "T",
+    "U"
+  ],
+  "gusto_regions": true,
+  "max_regions": null,
+  "boosting": {
+    "enabled": true,
+    "datasets": [
+      "diabetes_130",
+      "gusto"
+    ],
+    "splits": 10,
+    "iters": 200,
+    "truncation": [
+      100,
+      50,
+      25,
+      12,
+      6,
+      3
+    ]
+  },
+  "p2012_sets": [
+    "a",
+    "b"
+  ],
+  "split": "patient-grouped train 65% / validation 15% / test 20%",
+  "seeds": {
+    "split": "20000 + 37*s",
+    "region": "40000 + 37*r"
+  },
+  "conditioning": {
+    "margin_groups": [
+      5,
+      10,
+      20
+    ],
+    "primary": 5,
+    "min_per_group": 15,
+    "ties": "tied margins always share a group",
+    "continuous": "logistic lost_B ~ lost_A + cubic spline(margin), coefficient of lost_A (log odds ratio)",
+    "common_support": "primary contrasts compare two phi on the same margin groups (those where both are defined), with the same weights; coverage reported"
+  },
+  "matching": {
+    "primary": "nearest observed thinning k by loss rate",
+    "tolerance": "|delta| <= max(0.02, 0.2 x route loss rate)",
+    "min_eligible_fraction": 0.667,
+    "alert_budget_rule": {
+      "window": [
+        0.09,
+        0.11
+      ],
+      "measured_on": "validation set only; thresholds and decisions unchanged; no tie-breaking",
+      "thinning": "both A and B eligible; nearest loss rate chosen among eligible configurations only; no fallback",
+      "routes": "reference, route A and route B eligible, else the unit is infeasible for H1 and H2",
+      "retraining": "both retrained forests eligible for H2",
+      "test_alert_rates": "outcomes only"
+    },
+    "sensitivity": "linear interpolation between observed k (no extrapolation)"
+  },
+  "hypotheses": {
+    "H1": "phi|margin(route) - phi|margin(thinning at the nearest observed loss rate) > 0, both on their common margin-group support; routes shallower_indep and feat_indep; block T; Holm over 2 routes x datasets",
+    "H2": "phi|margin(route) - phi|margin(full-model retraining) > 0, both on their common margin-group support; same routes; Holm over 2 routes x datasets",
+    "H3": "AUROC gain (GB margin+variables vs GB margin only, cross-fitted) for losses of the route minus the same gain for retraining losses > 0; Holm over 2 routes x datasets",
+    "inference": "paired per-split differences, Nadeau-Bengio corrected t (95% CI); success = Holm-adjusted p < 0.05 and a positive difference"
+  },
+  "clinical": {
+    "subgroups": "prespecified from data dictionaries (section 1), never chosen on test data",
+    "metric": "observed / expected recurrent losses, expected from the loss rate within reference-margin deciles of the same split; route compared with retraining; Holm within dataset x route"
+  },
+  "decision_rule": {
+    "GO": "for at least one primary route: H1 supported in >= 3 datasets AND (H2 or H3 supported in >= 2 datasets) AND >= 75% of robustness checks with the same sign AND a margin-adjusted subgroup excess beyond retraining in >= 2 datasets",
+    "STOP": "H1 supported in <= 1 dataset for both routes, OR neither H2 nor H3 supported in any dataset for both routes",
+    "REVISE": "anything else"
+  },
+  "regions_inference": "unit = held-out region; exact sign test and Wilcoxon signed-rank; descriptive per-region table; overlap of training populations acknowledged",
+  "external_inference": "patient-level (group_id) cluster bootstrap",
+  "protocol_version": "2026-11-18_L3_v3_validation_alert_window"
+}

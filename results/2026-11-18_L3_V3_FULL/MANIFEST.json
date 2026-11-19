@@ -1,0 +1,243 @@
+{
+  "status": "complete",
+  "mode": "FULL",
+  "verdict": "REVISE",
+  "completed_utc": "2026-11-18T17:07:19.704243+00:00",
+  "config": {
+    "run_name": "L3_ROUTES_20261118_V3_FULL",
+    "mode": "FULL",
+    "datasets": [
+      "diabetes_130",
+      "support2",
+      "physionet_2012",
+      "gusto"
+    ],
+    "n_splits": 30,
+    "budget": 0.1,
+    "m_ref": 128,
+    "thin_ks": [
+      48,
+      40,
+      32,
+      24,
+      20,
+      16,
+      12,
+      10,
+      8,
+      6,
+      5,
+      4,
+      3,
+      2
+    ],
+    "n_feat": 4,
+    "depth_grid": [
+      null,
+      16,
+      12,
+      8,
+      6,
+      4
+    ],
+    "tune_trees": 32,
+    "logistic_c_grid": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "blocks": [
+      "T",
+      "U"
+    ],
+    "gusto_regions": true,
+    "max_regions": null,
+    "boosting": {
+      "enabled": true,
+      "datasets": [
+        "diabetes_130",
+        "gusto"
+      ],
+      "splits": 10,
+      "iters": 200,
+      "truncation": [
+        100,
+        50,
+        25,
+        12,
+        6,
+        3
+      ]
+    },
+    "p2012_sets": [
+      "a",
+      "b"
+    ],
+    "split": "patient-grouped train 65% / validation 15% / test 20%",
+    "seeds": {
+      "split": "20000 + 37*s",
+      "region": "40000 + 37*r"
+    },
+    "conditioning": {
+      "margin_groups": [
+        5,
+        10,
+        20
+      ],
+      "primary": 5,
+      "min_per_group": 15,
+      "ties": "tied margins always share a group",
+      "continuous": "logistic lost_B ~ lost_A + cubic spline(margin), coefficient of lost_A (log odds ratio)",
+      "common_support": "primary contrasts compare two phi on the same margin groups (those where both are defined), with the same weights; coverage reported"
+    },
+    "matching": {
+      "primary": "nearest observed thinning k by loss rate",
+      "tolerance": "|delta| <= max(0.02, 0.2 x route loss rate)",
+      "min_eligible_fraction": 0.667,
+      "alert_budget_rule": {
+        "window": [
+          0.09,
+          0.11
+        ],
+        "measured_on": "validation set only; thresholds and decisions unchanged; no tie-breaking",
+        "thinning": "both A and B eligible; nearest loss rate chosen among eligible configurations only; no fallback",
+        "routes": "reference, route A and route B eligible, else the unit is infeasible for H1 and H2",
+        "retraining": "both retrained forests eligible for H2",
+        "test_alert_rates": "outcomes only"
+      },
+      "sensitivity": "linear interpolation between observed k (no extrapolation)"
+    },
+    "hypotheses": {
+      "H1": "phi|margin(route) - phi|margin(thinning at the nearest observed loss rate) > 0, both on their common margin-group support; routes shallower_indep and feat_indep; block T; Holm over 2 routes x datasets",
+      "H2": "phi|margin(route) - phi|margin(full-model retraining) > 0, both on their common margin-group support; same routes; Holm over 2 routes x datasets",
+      "H3": "AUROC gain (GB margin+variables vs GB margin only, cross-fitted) for losses of the route minus the same gain for retraining losses > 0; Holm over 2 routes x datasets",
+      "inference": "paired per-split differences, Nadeau-Bengio corrected t (95% CI); success = Holm-adjusted p < 0.05 and a positive difference"
+    },
+    "clinical": {
+      "subgroups": "prespecified from data dictionaries (section 1), never chosen on test data",
+      "metric": "observed / expected recurrent losses, expected from the loss rate within reference-margin deciles of the same split; route compared with retraining; Holm within dataset x route"
+    },
+    "decision_rule": {
+      "GO": "for at least one primary route: H1 supported in >= 3 datasets AND (H2 or H3 supported in >= 2 datasets) AND >= 75% of robustness checks with the same sign AND a margin-adjusted subgroup excess beyond retraining in >= 2 datasets",
+      "STOP": "H1 supported in <= 1 dataset for both routes, OR neither H2 nor H3 supported in any dataset for both routes",
+      "REVISE": "anything else"
+    },
+    "regions_inference": "unit = held-out region; exact sign test and Wilcoxon signed-rank; descriptive per-region table; overlap of training populations acknowledged",
+    "external_inference": "patient-level (group_id) cluster bootstrap",
+    "protocol_version": "2026-11-18_L3_v3_validation_alert_window"
+  },
+  "signature": "acc8ebce547472d2",
+  "python": "3.13.18",
+  "sklearn": "1.6.1",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "datasets_skipped": {},
+  "data": {
+    "diabetes_130": {
+      "dataset": "UCI Diabetes 130-US Hospitals (296)",
+      "task": "30-day readmission at discharge",
+      "doi": "10.24432/C5230J",
+      "data_sha256": "0689e7ec031237dc63031b938805c48377748761a3b26acab621567afa24df97",
+      "group": "patient_nbr"
+    },
+    "support2": {
+      "dataset": "SUPPORT2 (UCI 880)",
+      "task": "in-hospital death; predictors from study entry / day 3",
+      "predictors": [
+        "age",
+        "sex",
+        "race",
+        "edu",
+        "income",
+        "num.co",
+        "diabetes",
+        "dementia",
+        "ca",
+        "dzgroup",
+        "dzclass",
+        "hday",
+        "scoma",
+        "sps",
+        "aps",
+        "meanbp",
+        "wblc",
+        "hrt",
+        "resp",
+        "temp",
+        "pafi",
+        "alb",
+        "bili",
+        "crea",
+        "sod",
+        "ph",
+        "glucose",
+        "bun",
+        "urine"
+      ],
+      "group": "one record per patient"
+    },
+    "physionet_2012": {
+      "dataset": "PhysioNet/CinC Challenge 2012",
+      "task": "in-hospital mortality from first 48 h in ICU",
+      "sets_used": [
+        "a",
+        "b"
+      ],
+      "n_features": 80,
+      "group": "one ICU stay per record"
+    },
+    "gusto": {
+      "dataset": "GUSTO-I trial (copy in the R package predtools, commit 4d90f59)",
+      "task": "30-day mortality after acute myocardial infarction",
+      "source": "https://raw.githubusercontent.com/resplab/predtools/master/data/gusto.rda",
+      "data_sha256": "e12bc58730894fa26f31b5b4ea963a878e855d7f2d53e47991cf8bb80b84d8e1",
+      "predictors": [
+        "age",
+        "sex",
+        "Killip",
+        "sho",
+        "hig",
+        "dia",
+        "hyp",
+        "hrt",
+        "ttr",
+        "ste",
+        "pulse",
+        "sysbp",
+        "ant",
+        "miloc",
+        "height",
+        "weight",
+        "pmi",
+        "htn",
+        "smk",
+        "pan",
+        "fam",
+        "prevcvd",
+        "prevcabg",
+        "tx"
+      ],
+      "excluded": "regl, grpl, grps (region and site identifiers); tpa (duplicates tx, 25% missing)",
+      "group": "one record per patient"
+    }
+  },
+  "regions": 16,
+  "stage_A_sources": {
+    "diabetes_130": "LIGHTWEIGHT_ROUTES_L2_20261117",
+    "support2": "LIGHTWEIGHT_ROUTES_L2_20261117",
+    "physionet_2012": "LIGHTWEIGHT_ROUTES_L2_20261117_PHYSIONET_V2",
+    "gusto": "LIGHTWEIGHT_ROUTES_L2_20261117"
+  },
+  "limits": [
+    "L1/L2 generated the hypotheses on the same four cohorts; L3 uses new splits and a locked protocol: a strengthened re-analysis, NOT a validation on independent external populations",
+    "Stage A cannot apply the validation alert-rate rule to L2 (validation alert rates were not saved in L2)",
+    "Repeated-split inference uses the Nadeau-Bengio correction, which is approximate; regions use the region as the unit, but training populations overlap",
+    "phi depends on the marginal loss rates; H2 compares routes with retraining at different loss rates (log odds ratios reported as a check)",
+    "Subgroups are prespecified but few; low-event subgroups are reported without tests",
+    "Gradient-boosting truncation is not equivalent to random-forest thinning; that block is secondary and limited",
+    "No external cohort unless EXTERNAL is enabled with all attestations"
+  ]
+}

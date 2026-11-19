@@ -31,11 +31,14 @@ for ds in DATASETS:
                 if r != 'retrain':
                     d = br - bt; rec[f'{est_name}_{sc}_diff_lo'], rec[f'{est_name}_{sc}_diff_hi'] = np.quantile(d, [.025, .975])
                     rec[f'{est_name}_{sc}_diff_se'] = d.std(ddof=1)
+        # B1-exact split bootstrap
         bx = icc_w(RX, NX, MXm, W); btx = icc_w(RXr, NXr, MXr, W)
         rec['B1_exact_split_diff_se'] = (bx - btx).std(ddof=1)
+        # D: strata
         n_i = N.sum(1)
         for lab, k in [('2-3', (n_i >= 2) & (n_i <= 3)), ('4-6', (n_i >= 4) & (n_i <= 6)), ('>=7', n_i >= 7)]:
-            krr = k
+            # keep stratum instances; p from stratum
+            krr = k  # same instances index for retrain (same D)
             v = icc_w(R[k], N[k], M[k])[0]; vr = icc_w(Rr[krr], Nr[krr], Mr[krr])[0]
             bs = icc_w(R[k], N[k], M[k], W) - icc_w(Rr[krr], Nr[krr], Mr[krr], W)
             strata.append(dict(dataset=ds, route=r, stratum=lab, n_inst=int(k.sum()), icc=v, diff_vs_retrain=v - vr,
@@ -43,6 +46,7 @@ for ds in DATASETS:
         rows.append(rec)
     print(ds, 'done', flush=True)
 T = pd.DataFrame(rows)
+# contrasts vs retraining for the 12 tests, several estimators
 ret = T[T.route == 'retrain'].set_index('dataset')
 for col in ['B1', 'B1_exact', 'B2', 'B3', 'D_equal']:
     T[f'{col}_diff'] = T[col] - T.dataset.map(ret[col])

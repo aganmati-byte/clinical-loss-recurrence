@@ -1,0 +1,16 @@
+# never commit data or raw model outputs
+data/**/*.*
+!data/**/README.md
+!data/README.md
+raw/
+*.csv.gz
+*.pkl
+*.joblib
+*.rda
+splits/
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
+.DS_Store
